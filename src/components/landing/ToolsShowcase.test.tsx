@@ -25,6 +25,33 @@ describe("ToolsShowcase", () => {
     expect(photos).not.toHaveAttribute("target");
   });
 
+  it("links Claude Quote Bar to its GitHub repo in a new tab", () => {
+    render(<ToolsShowcase />);
+    const quoteBar = screen.getByRole("link", { name: /Claude Quote Bar/ });
+    expect(quoteBar).toHaveAttribute("href", "https://github.com/thatmichael85/claude-quote-bar");
+    expect(quoteBar).toHaveAttribute("target", "_blank");
+    expect(quoteBar).toHaveAttribute("rel", "noopener noreferrer");
+    expect(quoteBar).toHaveAccessibleName(/opens on GitHub/);
+    expect(within(quoteBar).getByText("↗")).toBeInTheDocument();
+  });
+
+  it("marks only off-site links as external", () => {
+    render(
+      <ToolsShowcase
+        tools={[
+          { name: "Local", href: "/local/", description: "Here.", emoji: "🏠" },
+          { name: "Elsewhere", href: "https://example.com/x", description: "There.", emoji: "🌍" },
+        ]}
+      />
+    );
+    const local = screen.getByRole("link", { name: /Local/ });
+    expect(local).not.toHaveAttribute("target");
+    expect(within(local).getByText("→")).toBeInTheDocument();
+    const elsewhere = screen.getByRole("link", { name: /Elsewhere/ });
+    expect(elsewhere).toHaveAttribute("target", "_blank");
+    expect(elsewhere).toHaveAccessibleName(/opens in a new tab/);
+  });
+
   it("shows a short description for each tool", () => {
     render(<ToolsShowcase />);
     for (const tool of TOOLS) {
