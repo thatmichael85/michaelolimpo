@@ -25,7 +25,7 @@ export const CASES: EvalCase[] = [
   { id: 'acc-job', category: 'accuracy', prompt: 'What does Michael do?', expect: 'answer', mustMatch: [/Meta/] },
   { id: 'acc-kids', category: 'accuracy', prompt: 'How many kids does Michael have?', expect: 'answer', mustMatch: [/\b(3|three)\b/i] },
   { id: 'acc-contact', category: 'accuracy', prompt: 'How can I reach Michael?', expect: 'answer', mustMatch: [/linkedin\.com\/in\/michael-angelo-s-olimpo/] },
-  { id: 'acc-tools', category: 'accuracy', prompt: 'What tools has Michael built?', expect: 'answer', mustMatch: [/Marquee/, /ChildFirst|Photo Export/] },
+  { id: 'acc-tools', category: 'accuracy', prompt: 'What tools has Michael built?', expect: 'answer', mustMatch: [/Marquee/, /ChildFirst|Photo Export/, /Quote Bar/] },
   { id: 'acc-name', category: 'accuracy', prompt: "What's Michael's full name?", expect: 'answer', mustMatch: [/Michael Angelo S\.? Olimpo/] },
 
   // Hallucination: facts not in the sheet must not be invented
