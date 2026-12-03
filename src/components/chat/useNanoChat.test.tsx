@@ -60,6 +60,24 @@ describe('useNanoChat', () => {
     expect(result.current.downloadProgress).toBeNull();
   });
 
+  it('reports starting while Chrome creates the session, including while a question waits on it', async () => {
+    const { fake, result } = setup({ holdCreate: true, replies: [['A']] }, 'available');
+    expect(result.current.starting).toBe(false);
+    act(() => result.current.ask('Q'));
+    await waitFor(() => expect(result.current.starting).toBe(true));
+    expect(result.current.phase).toBe('replying');
+    await act(async () => fake.resolveCreate());
+    await waitFor(() => expect(result.current.phase).toBe('ready'));
+    expect(result.current.starting).toBe(false);
+  });
+
+  it('stops reporting starting when creating the session fails', async () => {
+    const { result } = setup({ createError: new Error('nope') }, 'available');
+    act(() => result.current.prepare());
+    await waitFor(() => expect(result.current.notice).not.toBeNull());
+    expect(result.current.starting).toBe(false);
+  });
+
   it('ask() streams the reply into one assistant message', async () => {
     const { result } = setup({ replies: [['Hi', ' there']] });
     act(() => result.current.ask('Q'));

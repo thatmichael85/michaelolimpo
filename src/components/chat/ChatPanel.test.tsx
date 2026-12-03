@@ -11,6 +11,7 @@ import {
 
 const STARTERS = ['What does Michael do?', 'What has he built?', 'How can I reach him?'];
 const DOWNLOAD_NOTE = "Chrome's built-in AI downloads once, the first time you ask.";
+const STARTING_TEXT = "Starting Chrome's AI… The first answer can take a few seconds.";
 const DISCLAIMER = "Runs in your browser with Chrome's built-in AI. Your questions aren't sent to this site. Answers may be wrong.";
 
 function setup(opts: FakeLanguageModelOptions = {}, availability: UsableAvailability = 'available') {
@@ -57,18 +58,37 @@ describe('ChatPanel', () => {
     expect(screen.queryByText(/Downloading Chrome's AI…/)).not.toBeInTheDocument();
   });
 
-  it('says it is starting, not a full bar, once the download is done but Nano is still loading', async () => {
+  it('says it is starting, with a bar that shows no percentage, once the download is done but Nano is still loading', async () => {
     const { input } = setup({ holdCreate: true, downloadProgress: [0.4, 1] }, 'downloadable');
     fireEvent.focus(input);
-    await screen.findByText("Starting Chrome's AI…");
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    await screen.findByText(STARTING_TEXT);
+    expect(screen.queryByRole('progressbar', { name: "Downloading Chrome's AI" })).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: "Starting Chrome's AI" })).not.toHaveAttribute('aria-valuenow');
   });
 
-  it('shows no download bar when Nano is already on the device (Chrome still reports 0% then 100%)', async () => {
-    const { input } = setup({ holdCreate: true, downloadProgress: [0, 1] }, 'available');
+  it('shows the starting bar, never a download bar, while Nano already on the device loads (Chrome still reports 0% then 100%)', async () => {
+    const { fake, input } = setup({ holdCreate: true, downloadProgress: [0, 1] }, 'available');
     fireEvent.focus(input);
+    const bar = await screen.findByRole('progressbar', { name: "Starting Chrome's AI" });
+    expect(bar).not.toHaveAttribute('aria-valuenow');
+    expect(screen.getByText(STARTING_TEXT)).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar', { name: "Downloading Chrome's AI" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Downloading Chrome's AI…/)).not.toBeInTheDocument();
+    await act(async () => fake.resolveCreate());
     await waitFor(() => expect(screen.queryByRole('progressbar')).not.toBeInTheDocument());
-    expect(screen.queryByText(/Chrome's AI…/)).not.toBeInTheDocument();
+    expect(screen.queryByText(STARTING_TEXT)).not.toBeInTheDocument();
+  });
+
+  it('shows the starting bar while a question waits for Nano to load', async () => {
+    const { input } = setup({ holdCreate: true }, 'available');
+    fireEvent.change(input, { target: { value: 'hi' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(await screen.findByRole('progressbar', { name: "Starting Chrome's AI" })).toBeInTheDocument();
+  });
+
+  it('shows no starting bar when nothing is being prepared', () => {
+    setup({}, 'available');
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
   it('clicking a starter question asks it and shows the streamed answer', async () => {
@@ -160,6 +180,7 @@ describe('ChatPanel', () => {
   it('shows the setup notice', async () => {
     const { input } = setup({ createError: new Error('no disk') }, 'downloadable');
     fireEvent.focus(input);
-    expect(await screen.findByRole('status')).toHaveTextContent(SETUP_NOTICE);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(SETUP_NOTICE));
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 });
