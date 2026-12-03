@@ -20,6 +20,8 @@ export interface NanoChat {
   phase: ChatPhase;
   /** True while Chrome still has to download Nano and no session has ever been created. */
   needsDownload: boolean;
+  /** True while Chrome creates the session (downloading and/or loading Nano), even if a question is waiting on it. */
+  starting: boolean;
   /** 0..1 from Chrome's download monitor while preparing, else null. */
   downloadProgress: number | null;
   messages: ChatMessage[];
@@ -66,6 +68,7 @@ export function useNanoChat(
   const { blockReply, tidyReply } = options;
   const [phase, setPhase] = useState<ChatPhase>('idle');
   const [hadSession, setHadSession] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -86,6 +89,7 @@ export function useNanoChat(
     if (!api) return Promise.reject(new Error('Prompt API unavailable'));
 
     setNotice(null);
+    setStarting(true);
     setPhase((p) => (p === 'replying' ? p : 'preparing'));
     const creating = api
       .create({
@@ -98,6 +102,7 @@ export function useNanoChat(
       .then(
         (session) => {
           creatingRef.current = null;
+          setStarting(false);
           if (unmountedRef.current) {
             session.destroy();
             return session;
@@ -110,6 +115,7 @@ export function useNanoChat(
         },
         (err: unknown) => {
           creatingRef.current = null;
+          setStarting(false);
           setDownloadProgress(null);
           setNotice(SETUP_NOTICE);
           setPhase((p) => (p === 'preparing' ? 'idle' : p));
@@ -209,6 +215,7 @@ export function useNanoChat(
   return {
     phase,
     needsDownload: availability !== 'available' && !hadSession,
+    starting,
     downloadProgress,
     messages,
     notice,

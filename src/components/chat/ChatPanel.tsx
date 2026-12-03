@@ -48,19 +48,26 @@ export default function ChatPanel({ availability }: { availability: UsableAvaila
             Chrome&apos;s built-in AI downloads once, the first time you ask.
           </Text>
         )}
-        {download !== null &&
-          (download < 1 ? (
-            <div className="chat-download">
-              <Text variant="secondary" className="chat-note">
-                Downloading Chrome&apos;s AI… {Math.round(download * 100)}%
-              </Text>
-              <progress className="chat-progress" max={1} value={download} aria-label="Downloading Chrome's AI" />
-            </div>
-          ) : (
-            <Text variant="secondary" role="status" className="chat-note">
-              Starting Chrome&apos;s AI…
+        {download !== null && download < 1 ? (
+          <div className="chat-download">
+            <Text variant="secondary" className="chat-note">
+              Downloading Chrome&apos;s AI… {Math.round(download * 100)}%
             </Text>
-          ))}
+            <progress className="chat-progress" max={1} value={download} aria-label="Downloading Chrome's AI" />
+          </div>
+        ) : (
+          chat.starting && (
+            // Chrome gives no progress while loading Nano into memory (~13 s cold), so this bar has no percentage.
+            <div className="chat-download chat-starting">
+              <Text variant="secondary" role="status" className="chat-note">
+                Starting Chrome&apos;s AI… The first answer can take a few seconds.
+              </Text>
+              <div className="chat-progress chat-progress--indeterminate" role="progressbar" aria-label="Starting Chrome's AI">
+                <span className="chat-progress-sweep" />
+              </div>
+            </div>
+          )
+        )}
         {chat.notice && (
           <Text variant="secondary" role="status" className="chat-note">
             {chat.notice}
