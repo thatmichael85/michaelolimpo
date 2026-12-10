@@ -94,6 +94,15 @@
   --radius-full: 9999px;
 }
 
+/* Astryx theme bindings. The neutral theme declares its font families on its own root element
+   (`[data-astryx-theme="neutral"]`), so a `:root` override loses to that declaration. Map them here,
+   on the same element. Unlayered, so it outranks the theme's `@layer astryx-theme` declarations. */
+[data-astryx-theme="neutral"] {
+  --font-family-body: var(--font-sans);
+  --font-family-heading: var(--font-sans);
+  --font-family-code: var(--font-mono);
+}
+
 [data-theme="dark"] {
   /* Surfaces */
   --bg-canvas: #090a0f;

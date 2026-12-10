@@ -58,6 +58,14 @@ body {
   z-index: 100;
 }
 
+/* Below 768px the fixed toggle (44px, top inset + 16px) reaches into the profile card's top edge.
+   Push the page down so the card starts 16px under the toggle. Taller screens keep the original top margin. */
+@media (max-width: 767px) {
+  .landing-wrapper {
+    margin-top: max(clamp(24px, 5vh, 64px), calc(max(16px, env(safe-area-inset-top)) + 44px + 16px));
+  }
+}
+
 .theme-toggle-btn {
   width: 44px;
   height: 44px;
