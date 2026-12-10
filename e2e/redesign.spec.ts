@@ -127,7 +127,9 @@ test.describe('002 type', () => {
   test('002-R3: body copy gets the word-spacing token; headings do not', async ({ page }) => {
     await openHome(page);
     const token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--word-space-body').trim());
-    expect(token).toBe('0.05em');
+    // Compare as a number: the CSS minifier writes 0.05em as .05em.
+    expect(token).toMatch(/^0?\.05(0*)em$/);
+    expect(parseFloat(token)).toBeCloseTo(0.05, 5);
     for (const text of [BIO, FATHER, TOOL_DESC]) {
       const { size, wordSpacing } = await styleOfText(page, text);
       expect(wordSpacing, text).toBeCloseTo(size * 0.05, 1);
