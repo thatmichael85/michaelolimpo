@@ -1,8 +1,14 @@
-# 001: mikeosoft.ai (the site as it is)
+---
+id: "001"
+title: "mikeosoft.ai (the site as it is)"
+description: "mikeosoft.ai as built: a static GitHub Pages profile with small tools and an on-device Gemini Nano chat; no backend, keys or tracking"
+status: active
+date: 2026-12-10
+supersedes: []
+superseded_by: []
+---
 
-**Status:** active
-**Date:** 2026-12-10
-**Supersedes:** none
+# 001: mikeosoft.ai (the site as it is)
 
 Drafted from the existing code and the earlier design docs in `docs/superpowers/specs/` when this repo
 adopted `.llms/specs/`. It records current behaviour; the design docs hold the detail.
