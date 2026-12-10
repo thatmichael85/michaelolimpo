@@ -29,11 +29,13 @@ GitHub link. The palette, the ink-outline style, light and dark themes, the tool
 - Fewer decorations: the emoji tiles go, and one of the dot grid or the "Hi!" sticker goes too (you choose).
 - A GitHub link next to LinkedIn.
 - A footer in the body font instead of a code font.
+- A new bio line in your words: "I build enterprise products that power Meta's employees to move fast." Your
+  title ("AI Guide & Systems Builder") and "Father of 3 kids, drowning in love and work." stay.
 
 **Not included.**
 - New tools, new pages, or changes to Marquee, ChildFirst Photo Export or the chat's behaviour.
 - A new palette or a new typeface (Plus Jakarta Sans, Gaegu and JetBrains Mono stay).
-- New copy invented by an agent: any wording change to the headline or bio is yours (see Open questions).
+- New copy invented by an agent: wording beyond the bio line Michael supplied stays as it is.
 
 ---
 
@@ -53,6 +55,7 @@ GitHub link. The palette, the ink-outline style, light and dark themes, the tool
 | 002-R9 | The footer MUST be set in the body font, not monospace, and read `© <year> mikeosoft.ai` (hostname still from `window.location.hostname`). | `Footer.test.tsx` |
 | 002-R10 | Exactly one of the dot-grid canvas or the "Hi!" sticker on the avatar MUST be removed, per 002-D5. | e2e or unit test for the removed element; screenshot review |
 | 002-R11 | Everything in 001-R9 still holds: tokens only, WCAG AAA text contrast in both themes, reduced motion respected, the theme toggle clears every card at 320–1440px (existing e2e), and all homepage text uses the site families (existing e2e). | existing e2e + `npm run lint` |
+| 002-R13 | The bio's first line MUST read exactly: "I build enterprise products that power Meta's employees to move fast." The headline "AI Guide & Systems Builder" and the second bio line stay. `src/components/chat/facts.md` (Work) MUST say the same, so the chat agrees with the page. | `BioBlock.test.tsx`; `facts.md` review |
 | 002-R12 | The PR MUST include before/after screenshots at 390px (dark) and 1440px (light), with and without the chat shown. | PR description |
 
 ### Decisions
@@ -63,6 +66,7 @@ GitHub link. The palette, the ink-outline style, light and dark themes, the tool
 | 002-D3 | Type scale steps 12/14/16/17/21/28/36 px. | Agent (to be accepted by Michael) | A classical scale (Bringhurst) with one body-size step added (17) for the bio. Rejected: today's 15/14/24 mix, where the name barely outranks the body. |
 | 002-D4 | Drop the emoji tiles rather than replace them now. | Agent (to be accepted by Michael) | All three were identical yellow squares that didn't help tell tools apart. Thumbnails or per-tool doodles can come later in their own spec if wanted. |
 | 002-D5 | Remove the dot-grid canvas (recommended) or the "Hi!" sticker. | **Michael** (open) | The dot grid is the decoration that says least about Michael; the sticker adds warmth at the avatar. If the dot grid goes, update the "Visual Aesthetic" line in `.llms/AGENTS.md` in the same PR. |
+| 002-D7 | Rewrite the bio line, keep the headline, with Michael's wording (lightly edited from "I build entperise products to power the employees of Meta to move fast"). | Michael | The headline and the old bio said the same thing twice; the new line says what he actually does. |
 | 002-D6 | Desktop layout: banner wider than the card (002-R7), rather than a wider card or a two-column profile. | Agent (to be accepted by Michael) | Gives the memorable element room on wide screens without stretching body text past comfortable line lengths (~65–75 characters). Rejected: a 900px card (lines too long), and profile/tools side by side (collides with the chat column). |
 
 ### Constraints
@@ -72,14 +76,11 @@ GitHub link. The palette, the ink-outline style, light and dark themes, the tool
   Prompt API.
 
 ### Out of scope
-- Copy changes to the headline and bio, unless Michael supplies the wording (see Open questions).
+- Other copy changes to the headline and bio beyond 002-R13.
 - Tool thumbnails or per-tool illustrations.
 - The Marquee and ChildFirst Photo Export pages.
 
 ### Open questions
 - **002-D5:** remove the dot grid (recommended) or the "Hi!" sticker?
-- **Headline and bio:** "AI Guide & Systems Builder" and "Guiding AI at Meta to build internal tools…" say much
-  the same thing twice. Keep both, drop the headline line, or rewrite one to be more specific (what you
-  built, or who you help)? Wording is Michael's.
-- **002-D6:** accept the full-width banner on desktop, or prefer to keep the 600px card as it is?
-- **Footer wording:** is `© 2026 mikeosoft.ai` right, or should it carry your name?
+- **002-D6:** accept the full-width banner on desktop (needs a wider, higher-resolution banner drawing), or keep the 600px card as it is?
+- **002-R9 footer:** keep today's footer (`mikeosoft.ai · 2026` in monospace) and drop 002-R9, or switch to the body font?
