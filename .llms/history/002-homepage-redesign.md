@@ -1,0 +1,5 @@
+# History: 002 Homepage redesign: one bold element, a real type scale, clearer hierarchy
+
+- 2026-12-10 · task: homepage-redesign · branch: docs/spec-002-homepage-redesign · built: haiku, opus (F5 fix) · reviewed: sonnet (fallback)
+  5 findings: 1 fixed, 4 rejected
+  F1: The R8 e2e test accepts GitHub wrapping below LinkedIn on phones under 600px, bu — notes.md predates the visual check. Squeezing both buttons into one row at 412px wrapped "Connect on LinkedIn" onto two  (resolved); F2: The wide band uses width:100vw with overflow-x hidden on html and body, which hi — overflow-x: hidden on html/body predates this change (001); 100vw on the band is clipped by it, so a classic-scrollbar p (resolved); F3: The theme toggle is excluded from the R5 test and still carries a shadow. Some l — the theme toggle is a button, so 002-R5 allows its shadow by design; no unused token found, as you note. (resolved); F4: The wide banner band is built from today's banner images, which are scaled and c — second answer, as in round 3: today's art in the wide band is accepted until 002-R14's drawings arrive (002-D9); Michael (resolved)
