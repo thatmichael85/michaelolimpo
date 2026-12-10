@@ -39,8 +39,8 @@ describe("ToolsShowcase", () => {
     render(
       <ToolsShowcase
         tools={[
-          { name: "Local", href: "/local/", description: "Here.", emoji: "🏠" },
-          { name: "Elsewhere", href: "https://example.com/x", description: "There.", emoji: "🌍" },
+          { name: "Local", href: "/local/", description: "Here." },
+          { name: "Elsewhere", href: "https://example.com/x", description: "There." },
         ]}
       />
     );
@@ -62,10 +62,25 @@ describe("ToolsShowcase", () => {
   it("supports a custom tool list", () => {
     render(
       <ToolsShowcase
-        tools={[{ name: "Test Tool", href: "/test/", description: "Does a thing.", emoji: "🧪" }]}
+        tools={[{ name: "Test Tool", href: "/test/", description: "Does a thing." }]}
       />
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Test Tool/ })).toHaveAttribute("href", "/test/");
+  });
+
+  it("002-R6: shows no emoji tiles, only name, description and the on/off-site marker", () => {
+    const { container } = render(<ToolsShowcase />);
+    expect(container.querySelector(".tool-emoji")).toBeNull();
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.textContent ?? "").not.toMatch(/\p{Extended_Pictographic}/u);
+      expect(within(link).getByText(/^[→↗]$/)).toBeInTheDocument();
+    }
+  });
+
+  it("002-R6: tool data carries no emoji field", () => {
+    for (const tool of TOOLS) {
+      expect(Object.keys(tool).sort()).toEqual(["description", "href", "name"]);
+    }
   });
 });

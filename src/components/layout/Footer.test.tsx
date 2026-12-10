@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { Footer } from './Footer';
 
 describe('Footer', () => {
-  it('renders dynamic domain and year', () => {
+  it('002-R9: renders © year and domain', () => {
     render(<Footer hostname="mikeosoft.ai" year={2026} />);
-    expect(screen.getByText('mikeosoft.ai · 2026')).toBeInTheDocument();
+    expect(screen.getByText('© 2026 mikeosoft.ai')).toBeInTheDocument();
   });
 });
