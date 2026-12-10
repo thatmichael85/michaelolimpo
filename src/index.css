@@ -58,11 +58,13 @@ body {
   z-index: 100;
 }
 
-/* Below 768px the fixed toggle (44px, top inset + 16px) reaches into the profile card's top edge.
-   Push the page down so the card starts 16px under the toggle. Taller screens keep the original top margin. */
-@media (max-width: 767px) {
+/* The fixed toggle (44px, at top inset 16px) sits over the top-right of the content wherever the content
+   spans to the right edge: the single-column card below ~720px, and the two-column chat layout (1080px
+   wide) up to ~1152px. Below 1200px push the page down so the cards start 16px under the toggle. Wider
+   screens have side room and keep the original top margin. */
+@media (max-width: 1199px) {
   .landing-wrapper {
-    margin-top: max(clamp(24px, 5vh, 64px), calc(max(16px, env(safe-area-inset-top)) + 44px + 16px));
+    margin-top: calc(max(16px, env(safe-area-inset-top)) + 44px + 16px);
   }
 }
 
