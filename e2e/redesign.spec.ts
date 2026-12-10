@@ -222,6 +222,17 @@ test.describe('002 banner', () => {
     }
   }
 
+  for (const width of [1440, 1024]) {
+    test(`002-R7: the wide banner starts at the very top of the page at ${width}px (as in the approved mockup)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openHome(page);
+      const banner = await visibleBannerBox(page);
+      expect(banner.y).toBeLessThanOrEqual(1);
+      expect(banner.x).toBeLessThanOrEqual(1);
+      expect(banner.x + banner.width).toBeGreaterThanOrEqual(width - 1);
+    });
+  }
+
   for (const width of [768, 390]) {
     test(`002-R7: below 1024px the banner stays inside the card at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -256,10 +267,40 @@ test.describe('002 links and footer', () => {
     await expect(github).toHaveAccessibleName(/opens on GitHub/);
     const l = (await linkedin.boundingBox())!;
     const g = (await github.boundingBox())!;
-    // Next to it: same row on wide screens (vertical centres within 8px), GitHub after LinkedIn.
-    expect(Math.abs(l.y + l.height / 2 - (g.y + g.height / 2))).toBeLessThanOrEqual(8);
-    expect(g.x).toBeGreaterThan(l.x);
+    // Next to it: GitHub after LinkedIn. Same row when both fit (wide screens); on a narrow phone GitHub may
+    // wrap to the row directly below rather than squeeze the labels (see the "never wrap" test).
+    const sameRow = Math.abs(l.y + l.height / 2 - (g.y + g.height / 2)) <= 8;
+    const width = page.viewportSize()!.width;
+    if (width >= 600) expect(sameRow, 'same row on wide screens').toBe(true);
+    if (sameRow) expect(g.x).toBeGreaterThan(l.x);
+    else {
+      expect(g.y).toBeGreaterThanOrEqual(l.y + l.height);
+      expect(g.y - (l.y + l.height)).toBeLessThanOrEqual(24);
+    }
   });
+
+  for (const width of [320, 390, 412, 768, 1440]) {
+    test(`002-R8: the LinkedIn and GitHub button labels never wrap inside their buttons at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openHome(page);
+      const lines = await page.locator('.linkedin-cta-wrap a').evaluateAll((links) =>
+        links.map((a) => {
+          // Count text lines from the label's text nodes only (the icon sits on its own baseline).
+          const tops = new Set<number>();
+          const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!n.textContent?.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) tops.add(Math.round(r.top / 4));
+          }
+          return { label: a.getAttribute('aria-label') ?? a.textContent, lines: tops.size };
+        }),
+      );
+      expect(lines.length).toBe(2);
+      for (const l of lines) expect(l.lines, String(l.label)).toBe(1);
+    });
+  }
 
   test('002-R9: the footer reads "© <year> <host>" in the body font', async ({ page }) => {
     await openHome(page);
