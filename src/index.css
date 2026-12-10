@@ -58,6 +58,16 @@ body {
   z-index: 100;
 }
 
+/* The fixed toggle (44px, at top inset 16px) sits over the top-right of the content wherever the content
+   spans to the right edge: the single-column card below ~720px, and the two-column chat layout (1080px
+   wide) up to ~1152px. Below 1200px push the page down so the cards start 16px under the toggle. Wider
+   screens have side room and keep the original top margin. */
+@media (max-width: 1199px) {
+  .landing-wrapper {
+    margin-top: calc(max(16px, env(safe-area-inset-top)) + 44px + 16px);
+  }
+}
+
 .theme-toggle-btn {
   width: 44px;
   height: 44px;
