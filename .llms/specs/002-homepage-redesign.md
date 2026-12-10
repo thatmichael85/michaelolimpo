@@ -2,7 +2,7 @@
 id: "002"
 title: "Homepage redesign: one bold element, a real type scale, clearer hierarchy"
 description: "Homepage visual pass: banner as the one bold element, a type scale with a larger name, offset shadows only on links and the card, no bio box, GitHub link"
-status: draft
+status: active
 date: 2026-12-10
 supersedes: []
 scope: ["index.html", "src/index.css", "src/pages/", "src/components/landing/", "src/components/layout/", "src/design-system/", "public/assets/", "e2e/"]
