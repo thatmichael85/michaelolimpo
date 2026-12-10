@@ -22,8 +22,6 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  background-image: radial-gradient(var(--canvas-dot) 0.75px, transparent 0.75px);
-  background-size: 24px 24px;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -42,6 +40,7 @@ body {
 }
 
 .landing-wrapper {
+  position: relative;
   max-width: 600px;
   margin: clamp(24px, 5vh, 64px) auto clamp(20px, 4vh, 40px) auto;
   padding: 0 clamp(16px, 4vw, 24px);
@@ -49,6 +48,14 @@ body {
   padding-right: max(clamp(16px, 4vw, 24px), env(safe-area-inset-right));
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Wide layout (>= 1024px): the banner band runs behind the top of the page and the cards start
+   200px down, so their top edge sits inside the band and they overlap its lower 100px. */
+@media (min-width: 1024px) {
+  .landing-wrapper {
+    padding-top: 200px;
+  }
 }
 
 .theme-toggle-fixed-wrap {
@@ -223,9 +230,7 @@ body {
   font-weight: 700;
   line-height: 1.2;
   user-select: none;
-  box-shadow: 1px 1px 0px var(--shadow-color);
-  transition: transform var(--duration-fast) var(--ease-emphasized),
-              box-shadow var(--duration-fast) var(--ease-emphasized);
+  transition: transform var(--duration-fast) var(--ease-emphasized);
 }
 
 .badge--sm {
@@ -282,6 +287,17 @@ body {
   text-wrap: balance;
 }
 
+/* The name: 28px on small screens, 36px from 768px (002-R1). */
+.heading--h1 {
+  font-size: var(--type-28);
+}
+
+@media (min-width: 768px) {
+  .heading--h1 {
+    font-size: var(--type-36);
+  }
+}
+
 .banner-container {
   width: 100%;
   height: 150px;
@@ -289,6 +305,36 @@ body {
   border-bottom: 2px solid var(--border-color);
   position: relative;
   overflow: hidden;
+}
+
+/* Desktop banner band (002-R7): full page width, 300px tall, behind the cards. Hidden below 1024px,
+   where the in-card banner is used instead. Its sources are in components/landing/BannerBand.tsx. */
+.banner-band {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 300px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: var(--bg-banner);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.profile-column,
+.chat-column {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .banner-band {
+    display: block;
+  }
+
+  .banner-container {
+    display: none;
+  }
 }
 
 .banner-img {
@@ -341,7 +387,7 @@ body {
 }
 
 .person-headline {
-  font-size: clamp(0.85rem, 3.2vw, 0.9375rem);
+  font-size: var(--type-16);
   font-weight: 700;
   color: var(--text-secondary);
   display: flex;
@@ -363,34 +409,29 @@ body {
   min-width: 0;
 }
 
+/* Plain text under the header: no box, border or shadow (002-R4). */
 .bio-block {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--bg-bio-box);
-  border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 20px 22px;
-  box-shadow: var(--shadow-pop-sm);
   min-width: 0;
   overflow-wrap: break-word;
   word-wrap: break-word;
-  transition: background-color var(--duration-normal) var(--ease-standard),
-              border-color var(--duration-normal) var(--ease-standard);
 }
 
 .bio-text-primary {
-  font-size: clamp(0.875rem, 3.2vw, 0.9375rem);
+  font-size: var(--type-17);
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.6;
   overflow-wrap: break-word;
   word-wrap: break-word;
   text-wrap: pretty;
+  word-spacing: var(--word-space-body);
 }
 
 .bio-text-secondary {
-  font-size: clamp(0.8125rem, 3vw, 0.875rem);
+  font-size: var(--type-16);
   color: var(--text-secondary);
   line-height: 1.5;
   display: flex;
@@ -400,6 +441,7 @@ body {
   overflow-wrap: break-word;
   word-wrap: break-word;
   text-wrap: pretty;
+  word-spacing: var(--word-space-body);
 }
 
 /* ==========================================================================
@@ -414,7 +456,7 @@ body {
 
 .tools-heading {
   font-family: var(--font-hand);
-  font-size: var(--text-xl);
+  font-size: var(--type-21);
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.2;
@@ -471,19 +513,20 @@ body {
 }
 
 .tool-name {
-  font-size: var(--text-sm);
+  font-size: var(--type-17);
   font-weight: 800;
   color: var(--text-primary);
   overflow-wrap: break-word;
 }
 
 .tool-desc {
-  font-size: clamp(0.8125rem, 3vw, 0.875rem);
+  font-size: var(--type-16);
   font-weight: 500;
   color: var(--text-secondary);
   line-height: 1.45;
   overflow-wrap: break-word;
   text-wrap: pretty;
+  word-spacing: var(--word-space-body);
 }
 
 .tool-arrow {
@@ -552,13 +595,13 @@ body {
 
 .colophon-text {
   text-align: center;
-  font-size: clamp(0.6875rem, 2.8vw, 0.75rem);
+  font-size: var(--type-12);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   margin-top: 16px;
   margin-bottom: max(32px, env(safe-area-inset-bottom));
   padding: 0 16px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.02em;
   overflow-wrap: break-word;
 }
@@ -588,6 +631,7 @@ body {
 .chat-disclaimer {
   margin: 0;
   font-size: var(--text-sm);
+  word-spacing: var(--word-space-body);
 }
 
 .chat-disclaimer {
@@ -704,6 +748,7 @@ body {
   overflow-wrap: anywhere;
   line-height: 1.5;
   font-size: var(--text-sm);
+  word-spacing: var(--word-space-body);
 }
 
 .chat-msg--user {
@@ -752,7 +797,7 @@ body {
 
 .chat-msg a {
   color: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
   overflow-wrap: anywhere;
@@ -841,6 +886,18 @@ body {
   }
 }
 
+/* Wide layout (>= 1024px): the card has no in-card banner to overlap, so the avatar sits at its top. */
+@media (min-width: 1024px) {
+  .profile-header {
+    margin-top: 0;
+    padding-top: 36px;
+  }
+
+  .identity-info {
+    padding-top: 0;
+  }
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (MOBILE & TABLET ERGONOMICS)
    ========================================================================== */
@@ -910,10 +967,6 @@ body {
     gap: 14px;
   }
 
-  .bio-block {
-    padding: 14px 14px;
-    gap: 10px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
