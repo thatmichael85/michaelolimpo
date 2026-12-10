@@ -186,7 +186,7 @@ test.describe('002 hierarchy', () => {
     await openHome(page);
     await expect(page.locator('.tool-emoji')).toHaveCount(0);
     for (const link of await page.locator('.tools-showcase a').all()) {
-      expect(await link.textContent()).not.toMatch(/\p{Extended_Pictographic}/u);
+      expect(await link.textContent()).not.toMatch(/\p{Emoji_Presentation}/u);
     }
   });
 

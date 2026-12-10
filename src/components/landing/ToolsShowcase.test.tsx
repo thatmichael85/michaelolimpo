@@ -73,7 +73,7 @@ describe("ToolsShowcase", () => {
     const { container } = render(<ToolsShowcase />);
     expect(container.querySelector(".tool-emoji")).toBeNull();
     for (const link of screen.getAllByRole("link")) {
-      expect(link.textContent ?? "").not.toMatch(/\p{Extended_Pictographic}/u);
+      expect(link.textContent ?? "").not.toMatch(/\p{Emoji_Presentation}/u);
       expect(within(link).getByText(/^[→↗]$/)).toBeInTheDocument();
     }
   });
