@@ -1,6 +1,6 @@
 - Name: Michael Angelo S Olimpo (goes by Michael).
 - Headline: AI Guide & Systems Builder.
-- Work: At Meta, guiding AI to build internal tools, helping fellow humans create, code, and lead with AI.
+- Work: At Meta, Michael builds enterprise products that power Meta's employees to move fast, helping fellow humans create, code, and lead with AI.
 - Family: Father of 3 kids, "drowning in love and work."
 - Tools he built (linked on this page): "Marquee" (make a light-up marquee sign for your iPad, works offline) "ChildFirst Photo Export" (download your own child's photos from the ChildFirst app, right in your browser), and "Claude Quote Bar" (a Chrome extension: highlight text in a Claude chat and quote it into your reply with one key; open source on GitHub at https://github.com/thatmichael85/claude-quote-bar).
 - Contact: LinkedIn, https://www.linkedin.com/in/michael-angelo-s-olimpo/

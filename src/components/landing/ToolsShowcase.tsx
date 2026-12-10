@@ -20,9 +20,6 @@ export function ToolsShowcase({ tools = TOOLS }: ToolsShowcaseProps) {
                 href={tool.href}
                 {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >
-                <span className="tool-emoji" aria-hidden="true">
-                  {tool.emoji}
-                </span>
                 <span className="tool-text">
                   <span className="tool-name">{tool.name}</span>
                   <span className="tool-desc">{tool.description}</span>

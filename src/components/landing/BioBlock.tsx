@@ -4,7 +4,7 @@ export function BioBlock() {
   return (
     <div className="bio-block">
       <Text variant="primary" className="bio-text-primary">
-        Guiding AI at Meta to build internal tools—helping fellow humans create, code, and lead with AI.
+        I build enterprise products that power Meta's employees to move fast.
       </Text>
       <Text variant="secondary" className="bio-text-secondary">
         <span aria-hidden="true">❤️</span>
