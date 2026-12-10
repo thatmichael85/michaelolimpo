@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { Card } from '../design-system/primitives/Card';
 import { ProfileHeader } from '../components/landing/ProfileHeader';
+import { BannerBand } from '../components/landing/BannerBand';
 import { BioBlock } from '../components/landing/BioBlock';
 import { ConnectCTA } from '../components/landing/ConnectCTA';
 import { ToolsShowcase } from '../components/landing/ToolsShowcase';
@@ -20,6 +21,7 @@ export function LandingPage() {
 
   return (
     <main className={`landing-wrapper${showChat ? ' landing-wrapper--with-chat' : ''}`}>
+      <BannerBand />
       <div ref={profileRef} className="profile-column">
         <Card>
           <ProfileHeader />
