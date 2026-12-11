@@ -2,7 +2,7 @@
 id: "004"
 title: "Keep the original banner drawings in the wide banner"
 description: "The full-width desktop banner keeps today's banner.png and banner-dark.png, cropped to fit; no new wide drawings are made"
-status: draft
+status: active
 date: 2026-12-11
 supersedes: ["002-R14", "002-D9"]
 scope: ["public/assets/", "src/components/landing/BannerBand.tsx", ".llms/docs/"]
