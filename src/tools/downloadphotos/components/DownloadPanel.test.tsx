@@ -5,7 +5,7 @@ import { Theme } from '@astryxdesign/core/theme';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { neutralTheme } from '../../../design-system/theme';
 import type { Child } from '../api';
-import type { DirHandleLike } from '../download';
+import { downloadOne, type DirHandleLike } from '../download';
 import { DownloadPanel } from './DownloadPanel';
 import { PhotoApp } from './PhotoApp';
 
@@ -16,6 +16,7 @@ vi.mock('../pacer', async (original) => {
     ...mod,
     sleep: async () => {},
     makePacer: () => async () => {},
+    withRetry: async <T,>(fn: () => Promise<T>) => fn(),
   };
 });
 
@@ -715,5 +716,161 @@ describe('DownloadPanel retry failed downloads (spec 003)', () => {
     expect(requestedUrls).toEqual(['https://cdn.example.test/legacy.jpg']);
     const aliceDir = rootDir.subdirs.get('Alice')!;
     expect(await aliceDir.files.get('2021_05_04_legacy_1.jpg')?.text()).toBe('upgraded-https-photo');
+  });
+
+  it('005-R1: passes cache: "no-store" in bulk downloads, retries, and downloadOne to bypass poisoned non-CORS <img> cache', async () => {
+    const rootDir = createMemoryDir();
+    (window as PickerWindow).showDirectoryPicker = vi.fn(async () => rootDir.handle);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test/one');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    const seenCacheModes: Array<RequestCache | undefined> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes('/by_month/')) {
+          return Response.json({
+            data: {
+              count: 1,
+              next: null,
+              results: [
+                {
+                  id: 4201,
+                  upload_date: '2026-11-27',
+                  full_url: 'https://cdn.example.test/page1.png',
+                  thumb_url: 'https://cdn.example.test/page1.png',
+                },
+              ],
+            },
+          });
+        }
+        seenCacheModes.push(init?.cache);
+        // Simulate poisoned browser cache when cache !== 'no-store'
+        if (init?.cache !== 'no-store') {
+          throw new TypeError('Failed to fetch');
+        }
+        return new Response('png-bytes', { status: 200 });
+      }),
+    );
+
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Download all photos…' }));
+
+    await screen.findByText('Done — 1 saved.');
+    expect(seenCacheModes).toEqual(['no-store']);
+
+    await downloadOne({
+      id: 4201,
+      date: '2026-11-27',
+      url: 'https://cdn.example.test/page1.png',
+      thumb: 'https://cdn.example.test/page1.png',
+    });
+    expect(seenCacheModes).toEqual(['no-store', 'no-store']);
+  });
+
+  it('005-R2: falls back to secondary full-res photo_url/url when full_url fails, without using thumb_url', async () => {
+    const rootDir = createMemoryDir();
+    (window as PickerWindow).showDirectoryPicker = vi.fn(async () => rootDir.handle);
+
+    const attempted: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/by_month/')) {
+          return Response.json({
+            data: {
+              count: 1,
+              next: null,
+              results: [
+                {
+                  id: 55,
+                  upload_date: '2026-11-20',
+                  full_url: 'https://cdn.example.test/dead-full.png',
+                  photo_url: 'https://cdn.example.test/working-photo.png',
+                  thumb_url: 'https://cdn.example.test/tiny-thumb.jpg',
+                },
+              ],
+            },
+          });
+        }
+        attempted.push(url);
+        if (url.endsWith('/dead-full.png')) return new Response('Missing', { status: 404 });
+        if (url.endsWith('/working-photo.png')) return new Response('full-res-from-photo-url', { status: 200 });
+        return new Response('unexpected', { status: 500 });
+      }),
+    );
+
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Download all photos…' }));
+
+    await screen.findByText('Done — 1 saved.');
+    expect(attempted).toEqual([
+      'https://cdn.example.test/dead-full.png',
+      'https://cdn.example.test/working-photo.png',
+    ]);
+    const aliceDir = rootDir.subdirs.get('Alice')!;
+    expect(await aliceDir.files.get('2026-11-20_55.png')?.text()).toBe('full-res-from-photo-url');
+  });
+
+  it('005-R3: explains HTTP status codes and distinguishes CORS-blocked live images from unreachable URLs via Image probe', async () => {
+    const rootDir = createMemoryDir();
+    (window as PickerWindow).showDirectoryPicker = vi.fn(async () => rootDir.handle);
+
+    // Stub global Image so cors-live.png fires onload while dead-net.png fires onerror.
+    class FakeImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      naturalWidth = 0;
+      naturalHeight = 0;
+      set src(value: string) {
+        queueMicrotask(() => {
+          if (value.includes('cors-live.png')) {
+            this.naturalWidth = 1080;
+            this.naturalHeight = 1920;
+            this.onload?.();
+          } else {
+            this.onerror?.();
+          }
+        });
+      }
+    }
+    vi.stubGlobal('Image', FakeImage);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/by_month/')) {
+          return Response.json({
+            data: {
+              count: 3,
+              next: null,
+              results: [
+                { id: 1, upload_date: '2026-11-01', full_url: 'https://cdn.example.test/missing-404.jpg' },
+                { id: 2, upload_date: '2026-11-02', full_url: 'https://cdn.example.test/cors-live.png' },
+                { id: 3, upload_date: '2026-11-03', full_url: 'https://cdn.example.test/dead-net.png' },
+              ],
+            },
+          });
+        }
+        if (url.includes('missing-404.jpg')) return new Response('Not Found', { status: 404 });
+        throw new TypeError('Failed to fetch');
+      }),
+    );
+
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Download all photos…' }));
+
+    await screen.findByText('Done — 0 saved, 3 failed.');
+    expect(screen.getByText(/HTTP 404 \(file not found on ChildFirst\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Blocked by ChildFirst CORS — photo exists; click Open photo ↗ and Save Image As/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Unreachable or missing on ChildFirst — click Open photo ↗ to check/i),
+    ).toBeInTheDocument();
   });
 });

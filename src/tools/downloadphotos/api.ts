@@ -16,6 +16,7 @@ export interface Child {
 export interface Photo {
   id: number | string | null;
   url: string;
+  altUrls?: string[];
   thumb: string;
   date: string; // YYYY-MM-DD or ""
 }
@@ -88,12 +89,19 @@ export async function taggedPage(
   const d = resp.data || {};
   const results = (d.results || [])
     .filter((x) => x.full_url || x.photo_url || x.url)
-    .map((x) => ({
-      id: x.id ?? null,
-      url: (x.full_url || x.photo_url || x.url) as string,
-      thumb: (x.thumb_url || x.thumb || x.full_url || x.photo_url || x.url) as string,
-      date: (x.upload_time || x.upload_date || '').slice(0, 10),
-    }));
+    .map((x) => {
+      const candidates = Array.from(
+        new Set([x.full_url, x.photo_url, x.url].filter((u): u is string => !!u)),
+      );
+      const [url, ...altUrls] = candidates;
+      return {
+        id: x.id ?? null,
+        url,
+        ...(altUrls.length ? { altUrls } : {}),
+        thumb: (x.thumb_url || x.thumb || url) as string,
+        date: (x.upload_time || x.upload_date || '').slice(0, 10),
+      };
+    });
   return { results, next: d.next != null ? !!d.next : results.length >= pageSize, count: d.count };
 }
 
