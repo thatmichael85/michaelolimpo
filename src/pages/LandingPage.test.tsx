@@ -60,7 +60,7 @@ describe("LandingPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("005-R1: places the social links after the bio and before the tools", () => {
+  it("006-R1: places the social links after the bio and before the tools", () => {
     const { container } = render(<LandingPage />);
     const bio = container.querySelector(".bio-block")!;
     const links = container.querySelector(".linkedin-cta-wrap")!;

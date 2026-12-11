@@ -279,7 +279,7 @@ test.describe('002 links and footer', () => {
     }
   });
 
-  test('005-R1 and 005-R3: icon links keep accessible names and reveal labels on hover and focus', async ({ page }) => {
+  test('006-R1 and 006-R3: icon links keep accessible names and reveal labels on hover and focus', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
     await openHome(page);
     const linkedin = page.locator('.linkedin-cta-wrap').getByRole('link', { name: /LinkedIn/ });
@@ -301,7 +301,7 @@ test.describe('002 links and footer', () => {
 
   for (const width of [320, 390, 768, 1440]) {
     for (const chat of [false, true]) {
-      test(`005-R4: social links stay between the bio and tools at ${width}px${chat ? ' with chat' : ''}`, async ({ page }) => {
+      test(`006-R4: social links stay between the bio and tools at ${width}px${chat ? ' with chat' : ''}`, async ({ page }) => {
         if (chat) await stubNanoAvailable(page);
         await page.setViewportSize({ width, height: 900 });
         await openHome(page);
@@ -323,7 +323,7 @@ test.describe('002 links and footer', () => {
   }
 
   for (const width of [320, 390, 412, 768, 1440]) {
-    test(`005-R1: icon buttons stay at least 48px square at ${width}px`, async ({ page }) => {
+    test(`006-R1: icon buttons stay at least 48px square at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await openHome(page);
       const boxes = await page.locator('.linkedin-cta-wrap a').evaluateAll((links) =>

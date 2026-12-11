@@ -1,5 +1,5 @@
 ---
-id: "005"
+id: "006"
 title: "Icon-only social links above the tools"
 description: "Show LinkedIn and GitHub as accessible icon-only buttons between the homepage bio and tools list"
 status: active
@@ -9,7 +9,7 @@ superseded_by: []
 scope: ["src/components/landing/", "src/pages/", "src/index.css", "e2e/"]
 ---
 
-# 005: Icon-only social links above the tools
+# 006: Icon-only social links above the tools
 
 ## Part 1: Summary (for humans)
 
@@ -31,17 +31,17 @@ scope: ["src/components/landing/", "src/pages/", "src/index.css", "e2e/"]
 ### Requirements
 | ID | Requirement (WHEN …, the system MUST/SHOULD/MAY …) | Verified by |
 |---|---|---|
-| 005-R1 | On the homepage, the LinkedIn and GitHub links MUST appear as icon-only buttons after the bio and before the tools list. Their visible labels MUST be revealed on pointer hover and keyboard focus. | `ConnectCTA.test.tsx` and homepage E2E layout/accessibility checks |
-| 005-R2 | The LinkedIn button MUST retain the yellow primary style, and GitHub MUST retain the neutral secondary style. | `ConnectCTA.test.tsx` |
-| 005-R3 | Each icon-only link MUST have an accessible name identifying its service and purpose, open in a new tab, and use `rel="noopener noreferrer"`. Keyboard focus MUST be clearly visible. | `ConnectCTA.test.tsx` and homepage E2E accessibility checks |
-| 005-R4 | Homepage social-link spacing and tool placement MUST remain usable at mobile and desktop widths, including when the chat column is visible. | Homepage E2E layout checks at mobile and desktop widths, with and without chat |
-| 005-R5 | All styling MUST use existing design tokens and respect reduced-motion preferences. | `npm run lint` and homepage E2E style checks |
+| 006-R1 | On the homepage, the LinkedIn and GitHub links MUST appear as icon-only buttons after the bio and before the tools list. Their visible labels MUST be revealed on pointer hover and keyboard focus. | `ConnectCTA.test.tsx` and homepage E2E layout/accessibility checks |
+| 006-R2 | The LinkedIn button MUST retain the yellow primary style, and GitHub MUST retain the neutral secondary style. | `ConnectCTA.test.tsx` |
+| 006-R3 | Each icon-only link MUST have an accessible name identifying its service and purpose, open in a new tab, and use `rel="noopener noreferrer"`. Keyboard focus MUST be clearly visible. | `ConnectCTA.test.tsx` and homepage E2E accessibility checks |
+| 006-R4 | Homepage social-link spacing and tool placement MUST remain usable at mobile and desktop widths, including when the chat column is visible. | Homepage E2E layout checks at mobile and desktop widths, with and without chat |
+| 006-R5 | All styling MUST use existing design tokens and respect reduced-motion preferences. | `npm run lint` and homepage E2E style checks |
 
 ### Decisions
 | ID | Decision | Decided by (Michael / Agent / Agent, accepted by Michael) | Why / rejected alternatives |
 |---|---|---|---|
-| 005-D1 | Place the icon-only social buttons between the bio and the tools list. | Michael | The mockup keeps contact links near the introduction while making them visible before the tools. |
-| 005-D2 | Keep LinkedIn primary and GitHub secondary, and reveal text labels on hover or keyboard focus. | Michael | Preserves the existing visual hierarchy while keeping icon-only controls understandable. |
+| 006-D1 | Place the icon-only social buttons between the bio and the tools list. | Michael | The mockup keeps contact links near the introduction while making them visible before the tools. |
+| 006-D2 | Keep LinkedIn primary and GitHub secondary, and reveal text labels on hover or keyboard focus. | Michael | Preserves the existing visual hierarchy while keeping icon-only controls understandable. |
 
 ### Constraints
 - The static-site, theme, token, contrast, and reduced-motion requirements in active specs 001 and 002 continue to apply.
