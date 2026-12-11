@@ -2,7 +2,7 @@
 // Folder save via the File System Access API (Chrome/Edge) with resume; ZIP-per-month fallback elsewhere.
 import JSZip from 'jszip';
 import { childName, fileName, taggedPage, type Child, type Photo } from './api';
-import { checkResponse, makePacer, withRetry } from './pacer';
+import { checkResponse, HttpError, makePacer, withRetry } from './pacer';
 
 export const FILE_GAP = 150; // ms between photo downloads (from their media CDN)
 export const FILE_WORKERS = 4; // parallel photo downloads (~6-7/sec, ~15 min for 5000)
@@ -70,7 +70,8 @@ export async function fetchBlob(url: string): Promise<Blob> {
   }
   await fileSlot(); // reserve a start slot (paced FILE_GAP apart)
   return withRetry(async () => {
-    const r = await fetch(resolved);
+    // Bypass local non-CORS <img> disk cache entries (S3/CloudFront omits Vary: Origin when Origin wasn't sent).
+    const r = await fetch(resolved, { cache: 'no-store' });
     checkResponse(r);
     return r.blob();
   });
@@ -99,11 +100,21 @@ function saveBlob(blob: Blob, name: string) {
 
 /** Download one photo at full resolution, using the same file name as "Download all". */
 export async function downloadOne(item: Photo): Promise<void> {
-  const resolved = resolveMediaUrl(item.url);
-  if (!/^https?:\/\//i.test(resolved)) throw new Error('Invalid photo URL');
-  const r = await fetch(resolved);
-  if (!r.ok) throw new Error('http ' + r.status);
-  saveBlob(await r.blob(), fileName(item, 0));
+  const candidates = [item.url, ...(item.altUrls ?? [])];
+  let lastErr: unknown;
+  for (const candidate of candidates) {
+    try {
+      const resolved = resolveMediaUrl(candidate);
+      if (!/^https?:\/\//i.test(resolved)) throw new Error('Invalid photo URL');
+      const r = await fetch(resolved, { cache: 'no-store' });
+      if (!r.ok) throw new HttpError(r.status);
+      saveBlob(await r.blob(), fileName(item, 0));
+      return;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error('Download failed');
 }
 
 export interface DownloadProgress {
@@ -152,13 +163,60 @@ function formatDoneStatus(saved: number, skipped: number, failedCount: number): 
   );
 }
 
-function describeError(err: unknown): string {
+function probeImageLoads(url: string, timeoutMs = 4000): Promise<boolean> {
+  if (typeof Image === 'undefined' || !/^https?:\/\//i.test(url)) {
+    return Promise.resolve(false);
+  }
+  return new Promise<boolean>((resolve) => {
+    const img = new Image();
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = url;
+  });
+}
+
+async function explainDownloadError(err: unknown, url: string): Promise<string> {
+  if (err instanceof HttpError) {
+    if (err.status === 404) return 'HTTP 404 (file not found on ChildFirst)';
+    if (err.status === 403) return 'HTTP 403 (access denied on ChildFirst)';
+    if (err.status === 401) return 'HTTP 401 (session expired)';
+    return `HTTP ${err.status} from ChildFirst`;
+  }
+  if (err instanceof TypeError) {
+    const existsWithoutCors = await probeImageLoads(resolveMediaUrl(url));
+    return existsWithoutCors
+      ? 'Blocked by ChildFirst CORS — photo exists; click Open photo ↗ and Save Image As'
+      : 'Unreachable or missing on ChildFirst — click Open photo ↗ to check';
+  }
   if (err instanceof Error && err.message) return err.message;
   return String(err || 'Download failed');
 }
 
+async function fetchItemBlob(item: DownloadItem): Promise<Blob> {
+  const candidates = [item.url, ...(item.altUrls ?? [])];
+  let lastErr: unknown;
+  for (const candidate of candidates) {
+    try {
+      return await fetchBlob(candidate);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
+
 async function writePhotoToDir(dir: DirHandleLike, item: DownloadItem): Promise<void> {
-  const blob = await fetchBlob(item.url);
+  const blob = await fetchItemBlob(item);
   const w = await (await dir.getFileHandle(item.fname, { create: true })).createWritable();
   try {
     await w.write(blob);
@@ -222,7 +280,7 @@ async function saveItemsToFolder(
       await writePhotoToDir(dir, item);
       saved++;
     } catch (err) {
-      errorByItem.set(item, describeError(err));
+      errorByItem.set(item, await explainDownloadError(err, item.url));
     }
     tick();
   });
@@ -266,12 +324,12 @@ async function saveItemsAsMonthlyZips(
     let monthSaved = 0;
     await runPool(list, FILE_WORKERS, async (item) => {
       try {
-        const buf = await (await fetchBlob(item.url)).arrayBuffer();
+        const buf = await (await fetchItemBlob(item)).arrayBuffer();
         zip.file(item.fname, new Uint8Array(buf));
         saved++;
         monthSaved++;
       } catch (err) {
-        errorByItem.set(item, describeError(err));
+        errorByItem.set(item, await explainDownloadError(err, item.url));
       }
       tick();
     });
