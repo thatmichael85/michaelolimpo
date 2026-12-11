@@ -5,6 +5,7 @@ description: "Homepage visual pass: banner as the one bold element, a type scale
 status: active
 date: 2026-12-10
 supersedes: []
+superseded_by: ["004"]
 scope: ["index.html", "src/index.css", "src/pages/", "src/components/landing/", "src/components/layout/", "src/design-system/", "public/assets/", "e2e/"]
 ---
 
