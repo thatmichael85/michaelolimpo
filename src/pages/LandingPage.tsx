@@ -27,8 +27,8 @@ export function LandingPage() {
           <ProfileHeader />
           <div className="card-body">
             <BioBlock />
-            <ToolsShowcase />
             <ConnectCTA />
+            <ToolsShowcase />
           </div>
         </Card>
       </div>
