@@ -13,9 +13,10 @@ describe('downloadphotos logic', () => {
     expect(encCreds('test')).toBe('zEAfONyAuns=');
   });
 
-  it('keeps the original file-name scheme (so resume works on old folders)', () => {
+  it('keeps the original file-name scheme (so resume works on old folders) while sanitizing path separators (003-R9)', () => {
     expect(fileName({ id: 42, date: '2025-03-04', url: 'https://cdn/a/b.JPEG?sig=1' }, 7)).toBe('2025-03-04_42.JPEG');
     expect(fileName({ id: null, date: '', url: 'https://cdn/a/noext' }, 7)).toBe('undated_n7.jpg');
+    expect(fileName({ id: '12:34', date: '2021/05/04', url: 'https://cdn/a/p.jpg' }, 0)).toBe('2021_05_04_12_34.jpg');
   });
 
   it('paces calls at least gapMs apart', async () => {

@@ -101,10 +101,11 @@ export function childName(c: Child): string {
   return (c.fullname || c.name || 'child-' + c.id).replace(/[/\\:]/g, '_');
 }
 
-/** File name on disk. Unchanged from the static tool so "resume" works against old folders. */
+/** File name on disk. Preserves the original scheme for resume while sanitizing reserved path characters. */
 export function fileName(item: Pick<Photo, 'url' | 'date' | 'id'>, n: number): string {
   const ext = (item.url.split('?')[0].match(/\.[a-z0-9]+$/i) || ['.jpg'])[0];
-  return `${item.date || 'undated'}_${item.id || 'n' + n}${ext}`;
+  const base = `${item.date || 'undated'}_${item.id || 'n' + n}`.replace(/[/\\:*?"<>|]/g, '_');
+  return `${base}${ext}`;
 }
 
 /** "YYYY-MM" month key for a photo, or "undated". */
