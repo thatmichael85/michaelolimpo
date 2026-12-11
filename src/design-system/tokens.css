@@ -23,6 +23,18 @@
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
 
+  /* Homepage type scale (002-R1), in px: 12 14 16 17 21 28 36. Only these steps appear on the homepage. */
+  --type-12: 0.75rem;
+  --type-14: 0.875rem;
+  --type-16: 1rem;
+  --type-17: 1.0625rem;
+  --type-21: 1.3125rem;
+  --type-28: 1.75rem;
+  --type-36: 2.25rem;
+
+  /* Body copy word spacing (002-R3). Set on body-copy elements only, so headings stay at 0. */
+  --word-space-body: 0.05em;
+
   /* Spacing Scale (4px-grid harmonic) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -46,7 +58,6 @@
   --bg-card: #ffffff;
   --bg-bio-box: #f5f4f0;
   --bg-banner: #ffffff;
-  --canvas-dot: rgba(24, 24, 27, 0.08);
 
   /* Typography & Inks */
   --text-primary: #18181b;
@@ -109,7 +120,6 @@
   --bg-card: #13151f;
   --bg-bio-box: #1a1d2c;
   --bg-banner: #13151f;
-  --canvas-dot: rgba(248, 250, 252, 0.08);
 
   /* Typography & Inks */
   --text-primary: #f8fafc;

@@ -19,7 +19,7 @@ Welcome to **michaelolimpo** (`mikeosoft.ai`). This document defines the enginee
 - **Framework**: React 19 + TypeScript + Vite
 - **Design System**: Meta's [Astryx](https://astryx.atmeta.com) (`@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@stylexjs/stylex`)
 - **Testing**: Vitest + React Testing Library + `@testing-library/jest-dom`
-- **Visual Aesthetic**: Playful Minimalist (Cartoony yet clean ink outlines, pop shadows, soft pastels, dot-grid canvas)
+- **Visual Aesthetic**: Playful Minimalist (Cartoony yet clean ink outlines, pop shadows, soft pastels)
 - **Quality Standard**: Test-Driven Development (TDD) + Strict TypeScript + ESLint (0 warnings/errors)
 
 ---

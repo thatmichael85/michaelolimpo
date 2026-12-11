@@ -19,7 +19,7 @@ export function Heading({
     switch (lvl) {
       case 1:
         return {
-          fontSize: 'var(--text-2xl)',
+          // Size comes from `.heading--h1` in index.css (28px, 36px from 768px).
           fontWeight: 800,
           letterSpacing: '-0.02em',
           color: 'var(--text-primary)',
@@ -43,21 +43,21 @@ export function Heading({
       case 4:
         return {
           fontSize: 'var(--text-base)',
-          fontWeight: 600,
+          fontWeight: 700,
           color: 'var(--text-secondary)',
           lineHeight: 1.4,
         };
       case 5:
         return {
           fontSize: 'var(--text-sm)',
-          fontWeight: 600,
+          fontWeight: 700,
           color: 'var(--text-secondary)',
           lineHeight: 1.4,
         };
       case 6:
         return {
           fontSize: 'var(--text-xs)',
-          fontWeight: 600,
+          fontWeight: 700,
           color: 'var(--text-tertiary)',
           lineHeight: 1.4,
         };

@@ -49,7 +49,7 @@ describe("LandingPage", () => {
     expect(screen.getByText("AI Guide & Systems Builder")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Guiding AI at Meta to build internal tools—helping fellow humans create, code, and lead with AI."
+        "I build enterprise products that power Meta's employees to move fast."
       )
     ).toBeInTheDocument();
     expect(screen.getByText("Father of 3 kids, drowning in love and work.")).toBeInTheDocument();

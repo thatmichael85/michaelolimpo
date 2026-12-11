@@ -3,11 +3,11 @@ import { render, screen } from "@testing-library/react";
 import { BioBlock } from "./BioBlock";
 
 describe("BioBlock", () => {
-  it("renders streamlined guiding AI statement and father quote", () => {
+  it("002-R13: renders Michael's bio line and the father line", () => {
     render(<BioBlock />);
     expect(
       screen.getByText(
-        "Guiding AI at Meta to build internal tools—helping fellow humans create, code, and lead with AI."
+        "I build enterprise products that power Meta's employees to move fast."
       )
     ).toBeInTheDocument();
     expect(

@@ -44,7 +44,6 @@ export function Avatar({
           borderRadius: 'var(--radius-full)',
           objectFit: 'cover',
           border: '3px solid var(--border-color)',
-          boxShadow: 'var(--shadow-pop-sm)',
           backgroundColor: 'var(--bg-card)',
           display: 'block',
           transition: 'transform var(--duration-fast) var(--ease-emphasized)',

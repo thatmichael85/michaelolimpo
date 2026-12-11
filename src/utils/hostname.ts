@@ -13,5 +13,5 @@ export function getDisplayHostname(hostname?: string, year?: number): string {
     currentHost === '';
 
   const displayHost = isLocalOrEmpty ? 'mikeosoft.ai' : currentHost;
-  return `${displayHost} · ${currentYear}`;
+  return `© ${currentYear} ${displayHost}`;
 }

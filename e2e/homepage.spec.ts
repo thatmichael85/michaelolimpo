@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openHome, stubNanoAvailable } from './helpers';
 
 // The site's own type families (src/design-system/tokens.css). Every piece of visible homepage text must
 // render in one of these, never in a family the page doesn't load (e.g. a design-system theme default).
@@ -21,25 +22,6 @@ async function textFamilies(page: Page) {
       out.push({ text: ownText.slice(0, 40), family, weight: style.fontWeight });
     }
     return out;
-  });
-}
-
-/** Load the homepage and wait until it has rendered and its fonts have settled. */
-async function openHome(page: Page) {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-}
-
-/** Make Chrome's Prompt API report Gemini Nano as available, so the homepage shows its chat column. */
-async function stubNanoAvailable(page: Page) {
-  await page.addInitScript(() => {
-    (globalThis as unknown as { LanguageModel: unknown }).LanguageModel = {
-      availability: async () => 'available',
-      create: async () => {
-        throw new Error('not used in e2e');
-      },
-    };
   });
 }
 
