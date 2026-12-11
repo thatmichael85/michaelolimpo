@@ -59,4 +59,13 @@ describe("LandingPage", () => {
       })
     ).toBeInTheDocument();
   });
+
+  it("006-R1: places the social links after the bio and before the tools", () => {
+    const { container } = render(<LandingPage />);
+    const bio = container.querySelector(".bio-block")!;
+    const links = container.querySelector(".linkedin-cta-wrap")!;
+    const tools = container.querySelector(".tools-showcase")!;
+    expect(bio.compareDocumentPosition(links) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(links.compareDocumentPosition(tools) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

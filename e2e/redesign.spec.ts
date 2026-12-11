@@ -279,26 +279,64 @@ test.describe('002 links and footer', () => {
     }
   });
 
+  test('006-R1 and 006-R3: icon links keep accessible names and reveal labels on hover and focus', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await openHome(page);
+    const linkedin = page.locator('.linkedin-cta-wrap').getByRole('link', { name: /LinkedIn/ });
+    const github = page.locator('.linkedin-cta-wrap').getByRole('link', { name: /GitHub/ });
+    await expect(linkedin).toHaveAccessibleName('Connect on LinkedIn (opens in a new tab)');
+    await expect(github).toHaveAccessibleName('View GitHub profile (opens on GitHub in a new tab)');
+    await expect(linkedin.locator('svg')).toBeVisible();
+    await expect(github.locator('svg')).toBeVisible();
+
+    const linkedinLabel = linkedin.locator('.social-link-tooltip');
+    const githubLabel = github.locator('.social-link-tooltip');
+    await expect(linkedinLabel).toBeHidden();
+    await expect(githubLabel).toBeHidden();
+    await linkedin.hover();
+    await expect(linkedinLabel).toBeVisible();
+    await github.focus();
+    await expect(githubLabel).toBeVisible();
+  });
+
+  for (const width of [320, 390, 768, 1440]) {
+    for (const chat of [false, true]) {
+      test(`006-R4: social links stay between the bio and tools at ${width}px${chat ? ' with chat' : ''}`, async ({ page }) => {
+        if (chat) await stubNanoAvailable(page);
+        await page.setViewportSize({ width, height: 900 });
+        await openHome(page);
+        const links = page.locator('.linkedin-cta-wrap');
+        const bio = page.locator('.bio-block');
+        const tools = page.locator('.tools-showcase');
+        const cardBody = page.locator('.card-body');
+        const linksBox = (await links.boundingBox())!;
+        const bioBox = (await bio.boundingBox())!;
+        const toolsBox = (await tools.boundingBox())!;
+        const cardBodyBox = (await cardBody.boundingBox())!;
+        expect(linksBox.y).toBeGreaterThanOrEqual(bioBox.y + bioBox.height);
+        expect(linksBox.y + linksBox.height).toBeLessThanOrEqual(toolsBox.y);
+        expect(linksBox.x).toBeGreaterThanOrEqual(cardBodyBox.x);
+        expect(linksBox.x + linksBox.width).toBeLessThanOrEqual(cardBodyBox.x + cardBodyBox.width);
+        if (chat) await expect(page.getByRole('region', { name: 'Chat about Michael' })).toBeVisible();
+      });
+    }
+  }
+
   for (const width of [320, 390, 412, 768, 1440]) {
-    test(`002-R8: the LinkedIn and GitHub button labels never wrap inside their buttons at ${width}px`, async ({ page }) => {
+    test(`006-R1: icon buttons stay at least 48px square at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await openHome(page);
-      const lines = await page.locator('.linkedin-cta-wrap a').evaluateAll((links) =>
-        links.map((a) => {
-          // Count text lines from the label's text nodes only (the icon sits on its own baseline).
-          const tops = new Set<number>();
-          const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
-          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-            if (!n.textContent?.trim()) continue;
-            const range = document.createRange();
-            range.selectNodeContents(n);
-            for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) tops.add(Math.round(r.top / 4));
-          }
-          return { label: a.getAttribute('aria-label') ?? a.textContent, lines: tops.size };
+      const boxes = await page.locator('.linkedin-cta-wrap a').evaluateAll((links) =>
+        links.map((link) => {
+          const box = link.getBoundingClientRect();
+          return { width: box.width, height: box.height };
         }),
       );
-      expect(lines.length).toBe(2);
-      for (const l of lines) expect(l.lines, String(l.label)).toBe(1);
+      expect(boxes).toHaveLength(2);
+      for (const box of boxes) {
+        expect(box.width).toBeGreaterThanOrEqual(48);
+        expect(box.height).toBeGreaterThanOrEqual(48);
+      }
     });
   }
 

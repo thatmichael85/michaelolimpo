@@ -21,6 +21,20 @@ describe("ConnectCTA", () => {
     });
     expect(link).toHaveAttribute("href", "https://www.linkedin.com/in/custom-url/");
   });
+
+  it("006-R1: renders icon-only links with labels for hover and keyboard focus", () => {
+    const { container } = render(<ConnectCTA />);
+    const tooltips = container.querySelectorAll(".social-link-tooltip");
+    expect(tooltips).toHaveLength(2);
+    expect([...tooltips].map((tooltip) => tooltip.textContent?.trim())).toEqual([
+      "LinkedIn",
+      "GitHub",
+    ]);
+    for (const tooltip of tooltips) {
+      expect(tooltip).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(container.querySelectorAll(".linkedin-cta-wrap a svg")).toHaveLength(2);
+  });
 });
 
 describe("ConnectCTA GitHub link (002-R8)", () => {
@@ -33,7 +47,7 @@ describe("ConnectCTA GitHub link (002-R8)", () => {
     expect(github).toHaveAccessibleName(/opens on GitHub/);
   });
 
-  it("002-R8: LinkedIn stays the primary button, GitHub is secondary", () => {
+  it("002-R8 and 006-R2: LinkedIn stays primary and GitHub stays secondary", () => {
     render(<ConnectCTA />);
     const linkedin = screen.getByRole("link", { name: /LinkedIn/ });
     const github = screen.getByRole("link", { name: /GitHub/ });
