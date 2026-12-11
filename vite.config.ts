@@ -43,5 +43,10 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     // Playwright owns e2e/; Vitest runs the unit and component tests.
     exclude: [...configDefaults.exclude, 'e2e/**'],
+    server: {
+      deps: {
+        inline: ['jszip'],
+      },
+    },
   },
 })

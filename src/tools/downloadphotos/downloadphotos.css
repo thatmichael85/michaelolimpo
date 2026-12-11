@@ -187,6 +187,73 @@
 .cf-wrap .cf-dl {
   min-height: 44px;
 }
+.cf-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.cf-status-row[data-empty='true'] {
+  display: none;
+}
+.cf-wrap .cf-retry {
+  min-height: 44px;
+  background: var(--retry-bg);
+  color: var(--retry-text);
+  border-color: var(--retry-border);
+}
+.cf-wrap .cf-retry:hover:not(:disabled) {
+  background: var(--retry-hover);
+}
+.cf-failed-details {
+  font-size: 12.5px;
+}
+.cf-failed-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 2px 0;
+}
+.cf-failed-summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.cf-failed-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.cf-failed-details .cf-failed-list {
+  margin-top: 6px;
+}
+.cf-failed-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.cf-failed-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.cf-failed-err {
+  color: var(--text-secondary);
+}
+.cf-failed-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
 /* ---- gallery ----------------------------------------------------------- */
 .cf-month-h {
   position: sticky;
@@ -308,6 +375,7 @@
     min-height: 44px;
   }
   .cf-wrap .cf-dl,
+  .cf-wrap .cf-retry,
   .cf-wrap .cf-login-submit {
     flex: 1 1 100%;
     width: 100%;
