@@ -2,7 +2,7 @@
 id: "005"
 title: "Icon-only social links above the tools"
 description: "Show LinkedIn and GitHub as accessible icon-only buttons between the homepage bio and tools list"
-status: draft
+status: active
 date: 2026-12-11
 supersedes: []
 superseded_by: []
