@@ -5,6 +5,7 @@ description: "The full-width desktop banner keeps today's banner.png and banner-
 status: active
 date: 2026-12-11
 supersedes: ["002-R14", "002-D9"]
+superseded_by: ["007"]
 scope: ["public/assets/", "src/components/landing/BannerBand.tsx", ".llms/docs/"]
 ---
 

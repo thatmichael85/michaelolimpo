@@ -21,6 +21,17 @@ describe("ProfileHeader", () => {
     expect(screen.getByText(/Hi!/i)).toBeInTheDocument();
   });
 
+  it("007-R4: uses the WebP avatar", () => {
+    render(<ProfileHeader />);
+    expect(screen.getByAltText("Michael Angelo S Olimpo")).toHaveAttribute("src", "/assets/avatar.webp");
+  });
+
+  it("007-R2: passes the theme to the banner so only that theme's image loads", () => {
+    const { container } = render(<ProfileHeader theme="dark" />);
+    expect(container.querySelector(".banner-container img.banner-img-dark")).toHaveAttribute("src", "/assets/banner-dark.webp");
+    expect(container.querySelector(".banner-container img.banner-img-light")).not.toHaveAttribute("src");
+  });
+
   it("renders custom headline and name if provided", () => {
     render(<ProfileHeader name="Jane Doe" headline="Staff AI Engineer" />);
     expect(screen.getByRole("heading", { level: 1, name: "Jane Doe" })).toBeInTheDocument();

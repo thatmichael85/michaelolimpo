@@ -1,7 +1,11 @@
 import { Avatar } from "../../design-system/primitives/Avatar";
 import { Heading } from "../../design-system/primitives/Heading";
+import type { ThemeMode } from "../../utils/theme";
+import { ThemedBannerImages } from "./ThemedBannerImages";
 
 export interface ProfileHeaderProps {
+  /** The current theme, so only that theme's banner downloads (007-R2). */
+  theme?: ThemeMode;
   bannerSrc?: string;
   bannerDarkSrc?: string;
   avatarSrc?: string;
@@ -10,25 +14,17 @@ export interface ProfileHeaderProps {
 }
 
 export function ProfileHeader({
-  bannerSrc = "/assets/banner.png",
-  bannerDarkSrc = "/assets/banner-dark.png",
-  avatarSrc = "/assets/avatar.png",
+  theme,
+  bannerSrc,
+  bannerDarkSrc,
+  avatarSrc = "/assets/avatar.webp",
   name = "Michael Angelo S Olimpo",
   headline = "AI Guide & Systems Builder",
 }: ProfileHeaderProps) {
   return (
     <>
       <div className="banner-container" aria-hidden="true">
-        <img
-          src={bannerSrc}
-          alt=""
-          className="banner-img banner-img-light"
-        />
-        <img
-          src={bannerDarkSrc}
-          alt=""
-          className="banner-img banner-img-dark"
-        />
+        <ThemedBannerImages theme={theme} lightSrc={bannerSrc} darkSrc={bannerDarkSrc} />
       </div>
 
       <header className="profile-header">

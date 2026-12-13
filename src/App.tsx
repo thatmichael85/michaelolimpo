@@ -55,7 +55,7 @@ export function App() {
         resolvedTheme={resolvedTheme}
         onToggleTheme={toggleTheme}
       />
-      <LandingPage />
+      <LandingPage theme={resolvedTheme} />
       <Footer />
     </Theme>
   );

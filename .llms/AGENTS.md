@@ -29,9 +29,11 @@ Welcome to **michaelolimpo** (`mikeosoft.ai`). This document defines the enginee
 ```
 public/
 └── assets/                      # Static media assets
-    ├── avatar.png               # Profile portrait
-    ├── banner.png               # Light mode doodle banner (pastels on cream)
-    └── banner-dark.png          # Dark mode doodle banner (midnight neon pastels)
+    ├── avatar.webp              # Profile portrait (shown on the page)
+    ├── avatar.png               # Same portrait as PNG, for link previews (og/twitter/JSON-LD)
+    ├── favicon-32.png           # 32px tab icon
+    ├── banner.webp              # Light mode doodle banner (pastels on cream)
+    └── banner-dark.webp         # Dark mode doodle banner (midnight neon pastels)
 
 src/
 ├── design-system/               # Astryx theme bindings, tokens & primitives
@@ -49,7 +51,8 @@ src/
 │   │   ├── ThemeToggle.tsx      # Floating 3-state toggle (🖥️ System / ☀️ Light / 🌙 Dark)
 │   │   └── Footer.tsx           # Dynamic domain (window.location.hostname) + Year
 │   ├── landing/                 # Landing page sections
-│   │   ├── ProfileHeader.tsx    # Dual banner cross-fade + Avatar + Headline
+│   │   ├── ProfileHeader.tsx    # In-card banner + Avatar + Headline
+│   │   ├── ThemedBannerImages.tsx # Light/dark banner cross-fade; loads only the current theme's image
 │   │   ├── BioBlock.tsx         # Bio statement + quote box
 │   │   └── ConnectCTA.tsx       # High-contrast LinkedIn button
 │   └── chat/                    # Homepage "Ask about Michael" chat (Chrome's on-device Gemini Nano)
@@ -91,8 +94,8 @@ src/
    - The theme toggle cycles: `System (🖥️)` ➔ `Light (☀️)` ➔ `Dark (🌙)` ➔ `System (🖥️)`.
    - Default is `system` (dynamically follows OS `prefers-color-scheme` via `matchMedia`).
    - The header displays dual banners with smooth CSS opacity cross-fade:
-     - Light Mode: `banner.png` (daytime pastel doodles)
-     - Dark Mode: `banner-dark.png` (midnight celestial neon pastels)
+     - Light Mode: `banner.webp` (daytime pastel doodles)
+     - Dark Mode: `banner-dark.webp` (midnight celestial neon pastels)
 
 4. **WCAG AAA Contrast in Light & Dark Modes**:
    - Buttons, badges, and text MUST pass high-contrast standards in all themes.
