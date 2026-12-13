@@ -8,11 +8,17 @@ import { ToolsShowcase } from '../components/landing/ToolsShowcase';
 import { useNanoAvailability } from '../components/chat/useNanoAvailability';
 import { ChatErrorBoundary } from '../components/chat/ChatErrorBoundary';
 import { useSlideOnChange } from '../components/chat/useSlideOnChange';
+import type { ThemeMode } from '../utils/theme';
 
 // Separate chunk: only fetched by visitors whose Chrome can run Gemini Nano.
 const ChatPanel = lazy(() => import('../components/chat/ChatPanel'));
 
-export function LandingPage() {
+export interface LandingPageProps {
+  /** The current theme, so only that theme's banner downloads (007-R2). */
+  theme?: ThemeMode;
+}
+
+export function LandingPage({ theme }: LandingPageProps = {}) {
   const nano = useNanoAvailability();
   const [chatFailed, setChatFailed] = useState(false);
   const showChat = nano !== 'checking' && nano !== 'unavailable' && !chatFailed;
@@ -21,10 +27,10 @@ export function LandingPage() {
 
   return (
     <main className={`landing-wrapper${showChat ? ' landing-wrapper--with-chat' : ''}`}>
-      <BannerBand />
+      <BannerBand theme={theme} />
       <div ref={profileRef} className="profile-column">
         <Card>
-          <ProfileHeader />
+          <ProfileHeader theme={theme} />
           <div className="card-body">
             <BioBlock />
             <ConnectCTA />
