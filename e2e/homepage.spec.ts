@@ -102,7 +102,7 @@ test.describe('theme toggle placement', () => {
 
   test('001-R4: the toggle still cycles System → Light → Dark → System', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/');
+    await openHome(page);
     const toggle = page.getByRole('button', { name: /Current theme/ });
     await expect(toggle).toHaveAccessibleName(/System/);
     await toggle.click();
