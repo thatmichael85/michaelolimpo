@@ -4,6 +4,7 @@ import { neutralTheme } from './design-system/theme';
 import { ThemeToggle } from './components/layout/ThemeToggle';
 import { Footer } from './components/layout/Footer';
 import { LandingPage } from './pages/LandingPage';
+import { useIsClient } from './utils/useIsClient';
 import {
   getStoredThemePreference,
   resolveTheme,
@@ -15,6 +16,8 @@ import {
 export function App() {
   const [preference, setPreference] = useState<ThemePreference>(() => getStoredThemePreference());
   const [resolvedTheme, setResolvedTheme] = useState<ThemeMode>(() => resolveTheme(preference));
+  // The prerendered HTML can't know the visitor's theme, so the toggle shows the default until hydrated (008-R7).
+  const isClient = useIsClient();
 
   useEffect(() => {
     const mediaQuery =
@@ -51,8 +54,8 @@ export function App() {
   return (
     <Theme theme={neutralTheme}>
       <ThemeToggle
-        preference={preference}
-        resolvedTheme={resolvedTheme}
+        preference={isClient ? preference : 'system'}
+        resolvedTheme={isClient ? resolvedTheme : 'light'}
         onToggleTheme={toggleTheme}
       />
       <LandingPage theme={resolvedTheme} />

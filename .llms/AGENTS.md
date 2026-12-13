@@ -28,6 +28,8 @@ Welcome to **michaelolimpo** (`mikeosoft.ai`). This document defines the enginee
 
 ```
 public/
+├── robots.txt                   # Allow all, points to the sitemap (008)
+├── sitemap.xml                  # The three built pages' canonical URLs (008)
 └── assets/                      # Static media assets
     ├── avatar.webp              # Profile portrait (shown on the page)
     ├── avatar.png               # Same portrait as PNG, for link previews (og/twitter/JSON-LD)
@@ -69,13 +71,23 @@ src/
 │
 ├── utils/                       # Shared helpers
 │   ├── hostname.ts              # Hostname formatter with mikeosoft.ai fallback
-│   └── theme.ts                 # 3-state theme resolver & matchMedia listener
+│   ├── theme.ts                 # 3-state theme resolver & matchMedia listener
+│   └── useIsClient.ts           # false during prerender/hydration, true after (keeps hydration matching)
 │
 ├── test/                        # Vitest setup & testing helpers (fakeLanguageModel.ts = Prompt API test double)
 ├── App.tsx                      # App root with Astryx Theme provider & reactive state
-├── main.tsx                     # Vite bootstrap entry
-└── index.css                    # Global Astryx CSS imports + canvas background
+├── main.tsx                     # Vite bootstrap entry (hydrates the prerendered page; plain render in dev)
+├── entry-server.tsx             # Build-time prerender: renderToString(App) into dist/index.html (008)
+└── index.css                    # Global Astryx CSS imports, self-hosted @fontsource fonts + canvas background
+
+scripts/
+└── prerender.mjs                # Last step of `npm run build`: writes the SSR render into dist/index.html
 ```
+
+**Prerendering (008).** `npm run build` also builds `src/entry-server.tsx` for Node (`dist-ssr/`, deleted after)
+and writes the rendered homepage into `dist/index.html`. Anything that depends on the visitor (theme, host,
+year) must stay out of the first render: gate it with `useIsClient()`, and don't touch `window`/`document`
+at module load. Fonts are self-hosted via `@fontsource` in `src/index.css`; don't add Google Fonts links.
 
 ---
 

@@ -55,13 +55,15 @@
       }
     </script>
 
-    <!-- Google Fonts Preconnect & Stylesheets -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500;600&family=Gaegu:wght@700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Theme before first paint (008-R8): same rule as src/utils/theme.ts, so the prerendered page
+         shows the visitor's light or dark theme before the JavaScript runs. -->
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
