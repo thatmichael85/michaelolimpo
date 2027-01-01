@@ -25,14 +25,17 @@ describe("ToolsShowcase", () => {
     expect(photos).not.toHaveAttribute("target");
   });
 
-  it("links Claude Quote Bar to its GitHub repo in a new tab", () => {
+  it("001-R3: links AI Quote Reply to its GitHub repo in a new tab", () => {
     render(<ToolsShowcase />);
-    const quoteBar = screen.getByRole("link", { name: /Claude Quote Bar/ });
-    expect(quoteBar).toHaveAttribute("href", "https://github.com/thatmichael85/claude-quote-bar");
-    expect(quoteBar).toHaveAttribute("target", "_blank");
-    expect(quoteBar).toHaveAttribute("rel", "noopener noreferrer");
-    expect(quoteBar).toHaveAccessibleName(/opens on GitHub/);
-    expect(within(quoteBar).getByText("↗")).toBeInTheDocument();
+    const quoteReply = screen.getByRole("link", { name: /AI Quote Reply/ });
+    expect(quoteReply).toHaveAttribute("href", "https://github.com/thatmichael85/ai-quote-reply");
+    expect(quoteReply).toHaveAttribute("target", "_blank");
+    expect(quoteReply).toHaveAttribute("rel", "noopener noreferrer");
+    expect(quoteReply).toHaveAccessibleName(/opens on GitHub/);
+    expect(within(quoteReply).getByText("↗")).toBeInTheDocument();
+    expect(quoteReply).toHaveTextContent(/Claude/);
+    expect(quoteReply).toHaveTextContent(/Muse/);
+    expect(screen.queryByText(/Claude Quote Bar/)).not.toBeInTheDocument();
   });
 
   it("marks only off-site links as external", () => {
