@@ -18,9 +18,9 @@ export const TOOLS: ToolLink[] = [
     description: "Download your own child's photos from the ChildFirst app, right in your browser.",
   },
   {
-    name: "Claude Quote Bar",
-    href: "https://github.com/thatmichael85/claude-quote-bar",
-    description: "A Chrome extension: highlight text in a Claude chat and quote it into your reply with one key.",
+    name: "AI Quote Reply",
+    href: "https://github.com/thatmichael85/ai-quote-reply",
+    description: "A Chrome extension: highlight text in a Claude or Muse chat and quote it into your reply with one key.",
   },
 ];
 

@@ -10,3 +10,12 @@ describe('facts.md (002-R13)', () => {
     expect(facts).not.toMatch(/guiding AI to build internal tools/);
   });
 });
+
+describe('facts.md tools (001-R5)', () => {
+  it('names AI Quote Reply, its repo and both supported chats, not the old name', () => {
+    expect(facts).toMatch(/"AI Quote Reply"/);
+    expect(facts).toContain('https://github.com/thatmichael85/ai-quote-reply');
+    expect(facts).toMatch(/Claude or Muse/);
+    expect(facts).not.toMatch(/claude[ -]quote[ -]bar/i);
+  });
+});
